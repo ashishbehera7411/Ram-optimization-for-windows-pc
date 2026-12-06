@@ -1,11 +1,13 @@
 @echo off
-:: Check if the script is running as Administrator
-NET SESSION >nul 2>&1
-if %errorlevel% NEQ 0 (
-    echo Please run this batch file as Administrator.
-    pause
-    exit
+set "APP=%~dp0AutoRamOptimizer.exe"
+
+if /I "%~1"=="clean" (
+    if not exist "%APP%" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build.ps1"
+    if errorlevel 1 exit /b 1
+    start "" /wait "%APP%" --clean
+    exit /b
 )
 
-:: Run the PowerShell script (change path if needed)
-powershell -ExecutionPolicy Bypass -File "C:\path\to\RAMOptimizer.ps1"
+if not exist "%APP%" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Build.ps1"
+if errorlevel 1 exit /b 1
+start "" "%APP%" %*
